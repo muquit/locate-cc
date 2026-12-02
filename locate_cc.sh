@@ -109,18 +109,32 @@ RESULT=$(osascript - "/dev/${M_TTY[$pick]}" <<'EOF'
 on run argv
   set wantTTY to item 1 of argv
   tell application "iTerm2"
-    repeat with w in windows
-      repeat with t in tabs of w
-        repeat with s in sessions of t
-          if (tty of s) is wantTTY then
-            tell w to select
-            tell t to select
-            tell s to select
-            activate
-            return "found"
-          end if
+    -- iterate by index inside try blocks: window/tab references can go stale
+    -- (hotkey windows, closing tabs) and raise "Invalid index" (-1719)
+    set wCount to count of windows
+    repeat with wi from 1 to wCount
+      try
+        set w to window wi
+        set tCount to count of tabs of w
+        repeat with ti from 1 to tCount
+          try
+            set t to tab ti of w
+            set sCount to count of sessions of t
+            repeat with si from 1 to sCount
+              try
+                set s to session si of t
+                if (tty of s) is wantTTY then
+                  tell w to select
+                  tell t to select
+                  tell s to select
+                  activate
+                  return "found"
+                end if
+              end try
+            end repeat
+          end try
         end repeat
-      end repeat
+      end try
     end repeat
   end tell
   return "notfound"
