@@ -13,14 +13,36 @@
 #
 # Not for tmux: inside tmux the terminal is tmux's, not iTerm2's.
 
+VERSION="1.0.2"
+
+usage() {
+  cat <<EOT
+Usage: ${0##*/} [-n] [repo_name]
+
+Jump to the iTerm2 tab running Claude Code for a repo.
+
+  repo_name      case-insensitive substring of the repo or directory name;
+                 omit to list all sessions and pick one
+  -n             only list, do not switch to iTerm2
+  -h, --help     show this help and exit
+  -v, --version  show version and exit
+EOT
+}
+
 DRY=0
-if [ "${1:-}" = "-n" ]; then
-  DRY=1
-  shift
-fi
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    -v|--version) echo "${0##*/} $VERSION"; exit 0 ;;
+    -n) DRY=1; shift ;;
+    --) shift; break ;;
+    -*) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
 
 if [ $# -gt 1 ]; then
-  echo "Usage: ${0##*/} [-n] [repo_name]" >&2
+  usage >&2
   exit 2
 fi
 
